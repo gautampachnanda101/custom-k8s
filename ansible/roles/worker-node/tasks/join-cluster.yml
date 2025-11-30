@@ -1,0 +1,21 @@
+---
+- name: Check if node is already joined
+  stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_conf
+
+- name: Join worker node to cluster
+  when: not kubelet_conf.stat.exists and kubernetes_join_command is defined and kubernetes_join_command != ""
+  block:
+    - name: Execute join command
+      command: "{{ kubernetes_join_command }}"
+      register: join_result
+
+    - name: Print join result
+      debug:
+        var: join_result.stdout_lines
+
+- name: Fail if join command is not provided
+  fail:
+    msg: "kubernetes_join_command is not defined or empty. Please provide the join command from the control plane."
+  when: not kubelet_conf.stat.exists and (kubernetes_join_command is not defined or kubernetes_join_command == "")

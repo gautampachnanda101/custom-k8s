@@ -1,0 +1,27 @@
+---
+- name: Include OS-specific variables
+  include_vars: "{{ ansible_os_family }}.yml"
+
+- name: Install required packages
+  include_tasks: install-{{ ansible_os_family | lower }}.yml
+
+- name: Configure container runtime
+  include_tasks: container-runtime.yml
+
+- name: Install Kubernetes components
+  include_tasks: install-kubernetes.yml
+
+- name: Configure kernel modules and sysctl
+  include_tasks: configure-system.yml
+
+- name: Initialize Kubernetes control plane
+  include_tasks: initialize-control-plane.yml
+
+- name: Setup kubeconfig for root and ansible user
+  include_tasks: setup-kubeconfig.yml
+
+- name: Install CNI plugin
+  include_tasks: install-cni.yml
+
+- name: Generate join command for worker nodes
+  include_tasks: generate-join-command.yml

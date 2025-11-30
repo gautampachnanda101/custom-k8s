@@ -1,0 +1,79 @@
+name: Ansible Lint
+
+on:
+  pull_request:
+    paths:
+      - 'ansible/**'
+      - '.github/workflows/ansible-lint.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'ansible/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ansible-lint:
+    name: Lint Ansible Playbooks and Roles
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Ansible and ansible-lint
+        run: |
+          pip install ansible ansible-lint yamllint
+
+      - name: Run yamllint
+        run: |
+          yamllint -c .yamllint ansible/
+        continue-on-error: true
+
+      - name: Run ansible-lint
+        run: |
+          ansible-lint ansible/
+        continue-on-error: true
+
+      - name: Ansible Syntax Check
+        run: |
+          cd ansible
+          for playbook in playbooks/*.yml; do
+            ansible-playbook --syntax-check "$playbook"
+          done
+
+  molecule-test:
+    name: Molecule Test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        role:
+          - control-plane
+          - worker-node
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install molecule molecule-docker ansible-core
+
+      - name: Run Molecule tests
+        run: |
+          cd ansible/roles/${{ matrix.role }}
+          molecule test
+        continue-on-error: true

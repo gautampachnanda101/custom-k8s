@@ -1,0 +1,52 @@
+---
+- name: Install Calico CNI
+  when: cni_plugin == "calico"
+  block:
+    - name: Download Calico manifest
+      get_url:
+        url: https://raw.githubusercontent.com/projectcalico/calico/v3.26.1/manifests/calico.yaml
+        dest: /tmp/calico.yaml
+        mode: '0644'
+
+    - name: Apply Calico manifest
+      command: kubectl apply -f /tmp/calico.yaml
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Install Flannel CNI
+  when: cni_plugin == "flannel"
+  block:
+    - name: Apply Flannel manifest
+      command: >
+        kubectl apply -f
+        https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Install Cilium CNI
+  when: cni_plugin == "cilium"
+  block:
+    - name: Install Cilium CLI
+      get_url:
+        url: https://github.com/cilium/cilium-cli/releases/latest/download/cilium-linux-amd64.tar.gz
+        dest: /tmp/cilium-cli.tar.gz
+
+    - name: Extract Cilium CLI
+      unarchive:
+        src: /tmp/cilium-cli.tar.gz
+        dest: /usr/local/bin
+        remote_src: yes
+
+    - name: Install Cilium
+      command: cilium install
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Wait for CNI pods to be ready
+  command: kubectl wait --for=condition=ready pods --all -n kube-system --timeout=300s
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  retries: 3
+  delay: 10
+  register: result
+  until: result.rc == 0

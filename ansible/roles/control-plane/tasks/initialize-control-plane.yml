@@ -1,0 +1,40 @@
+---
+- name: Check if Kubernetes is already initialized
+  stat:
+    path: /etc/kubernetes/admin.conf
+  register: kubeadm_init
+
+- name: Initialize Kubernetes control plane
+  when: not kubeadm_init.stat.exists
+  block:
+    - name: Create kubeadm config file
+      template:
+        src: kubeadm-config.yaml.j2
+        dest: /tmp/kubeadm-config.yaml
+        mode: '0644'
+
+    - name: Run kubeadm init
+      command: >
+        kubeadm init
+        --config=/tmp/kubeadm-config.yaml
+        {{ kubeadm_init_extra_opts }}
+      register: kubeadm_init_result
+
+    - name: Print kubeadm init output
+      debug:
+        var: kubeadm_init_result.stdout_lines
+
+    - name: Wait for kube-apiserver to be ready
+      wait_for:
+        host: "{{ control_plane_endpoint }}"
+        port: "{{ api_server_port }}"
+        delay: 5
+        timeout: 300
+
+- name: Remove taint from control plane (single node cluster)
+  when: groups['workers'] is not defined or groups['workers'] | length == 0
+  shell: |
+    kubectl taint nodes --all node-role.kubernetes.io/control-plane- || true
+    kubectl taint nodes --all node-role.kubernetes.io/master- || true
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf

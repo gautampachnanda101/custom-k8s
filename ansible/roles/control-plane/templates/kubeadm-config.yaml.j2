@@ -1,0 +1,42 @@
+---
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: {{ control_plane_endpoint }}
+  bindPort: {{ api_server_port }}
+nodeRegistration:
+  criSocket: {{ 'unix:///run/containerd/containerd.sock' if container_runtime == 'containerd' else 'unix:///var/run/crio/crio.sock' }}
+  taints: []
+---
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: ClusterConfiguration
+kubernetesVersion: v{{ kubernetes_version }}
+controlPlaneEndpoint: "{{ control_plane_endpoint }}:{{ api_server_port }}"
+networking:
+  podSubnet: {{ pod_network_cidr }}
+  serviceSubnet: {{ service_cidr }}
+apiServer:
+  extraArgs:
+{% for key, value in api_server_extra_args.items() %}
+    {{ key }}: "{{ value }}"
+{% endfor %}
+  certSANs:
+    - {{ control_plane_endpoint }}
+    - {{ ansible_hostname }}
+    - {{ ansible_fqdn }}
+    - 127.0.0.1
+controllerManager:
+  extraArgs:
+{% for key, value in controller_manager_extra_args.items() %}
+    {{ key }}: "{{ value }}"
+{% endfor %}
+scheduler:
+  extraArgs:
+{% for key, value in scheduler_extra_args.items() %}
+    {{ key }}: "{{ value }}"
+{% endfor %}
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+maxPods: {{ kubelet_max_pods }}

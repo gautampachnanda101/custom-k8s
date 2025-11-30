@@ -1,0 +1,45 @@
+# Infrastructure Project
+# Defines RBAC and restrictions for infrastructure applications
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: infrastructure
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Infrastructure and platform services
+
+  sourceRepos:
+    - '*' # Allow all repos (restrict in production)
+
+  destinations:
+    - namespace: '*'
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+
+  # Deny certain resources for safety
+  namespaceResourceBlacklist:
+    - group: ''
+      kind: ResourceQuota
+    - group: ''
+      kind: LimitRange
+
+  # Orphaned resources configuration
+  orphanedResources:
+    warn: true
+
+  # Sync windows (define maintenance windows)
+  syncWindows:
+    - kind: allow
+      schedule: '0 0 * * *' # Allow sync anytime
+      duration: 24h
+      applications:
+        - '*'

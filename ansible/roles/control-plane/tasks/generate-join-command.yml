@@ -1,0 +1,20 @@
+---
+- name: Generate join command for worker nodes
+  command: kubeadm token create --print-join-command
+  register: join_command_raw
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Set join command fact
+  set_fact:
+    kubernetes_join_command: "{{ join_command_raw.stdout }}"
+
+- name: Save join command to file
+  copy:
+    content: "{{ kubernetes_join_command }}"
+    dest: /tmp/kubernetes-join-command.sh
+    mode: '0755'
+
+- name: Display join command
+  debug:
+    msg: "Join command: {{ kubernetes_join_command }}"

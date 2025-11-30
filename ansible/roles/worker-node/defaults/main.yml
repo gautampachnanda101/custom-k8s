@@ -1,0 +1,14 @@
+---
+# Kubernetes version
+kubernetes_version: "1.28.2"
+kubernetes_version_rhel_package: "1.28.2-0"
+
+# Container runtime
+container_runtime: "containerd" # containerd or cri-o
+
+# Kubelet configuration
+kubelet_max_pods: 110
+kubelet_extra_args: ""
+
+# Join command (should be passed from control plane)
+kubernetes_join_command: ""

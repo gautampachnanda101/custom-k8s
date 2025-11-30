@@ -1,0 +1,67 @@
+# GCP Project Configuration
+project_id = "my-gcp-project-id"
+region     = "us-central1"
+
+# Environment
+environment = "dev"
+
+# Cluster Configuration
+cluster_name       = "my-gke-cluster"
+kubernetes_version = "1.28"
+release_channel    = "REGULAR" # RAPID, REGULAR, or STABLE
+
+# Network Configuration
+subnet_cidr   = "10.0.0.0/20"
+pods_cidr     = "10.4.0.0/14"
+services_cidr = "10.8.0.0/20"
+
+# Private Cluster Configuration
+enable_private_endpoint  = false # Set to true for fully private cluster
+master_ipv4_cidr_block   = "172.16.0.0/28"
+
+# Master Authorized Networks
+# Restrict this in production!
+master_authorized_networks = [
+  {
+    cidr_block   = "0.0.0.0/0"
+    display_name = "All"
+  }
+]
+
+# Zone Configuration
+zones_count = 3 # Number of zones for high availability
+
+# Node Pool Configuration
+node_machine_type  = "n1-standard-2"  # or "e2-standard-2" for cost savings
+node_min_count     = 1
+node_max_count     = 10
+node_initial_count = 3
+node_disk_size_gb  = 50
+node_preemptible   = false  # Set to true for cost savings in non-prod
+node_spot          = false  # Set to true for cost savings in non-prod
+
+# Security Configuration
+enable_binary_authorization = false # Enable for stricter image security
+
+# Monitoring Configuration
+enable_managed_prometheus = true
+
+# Maintenance Window (RFC3339 format)
+# This example sets maintenance to start at midnight UTC on Mondays
+maintenance_start_time = "2023-01-01T00:00:00Z"
+
+# Workload Identity - Create service accounts for these namespaces
+workload_identity_namespaces = []
+# workload_identity_namespaces = ["cert-manager", "external-dns"]
+
+# Firewall Configuration
+allow_ssh_from_internet = false
+ssh_source_ranges       = ["0.0.0.0/0"] # Restrict this if SSH is enabled
+
+# Common Labels
+common_labels = {
+  project     = "custom-k8s"
+  managed_by  = "terraform"
+  cost_center = "engineering"
+  owner       = "platform-team"
+}

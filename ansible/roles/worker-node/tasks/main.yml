@@ -1,0 +1,18 @@
+---
+- name: Include OS-specific variables
+  include_vars: "{{ ansible_os_family }}.yml"
+
+- name: Install required packages
+  include_tasks: install-{{ ansible_os_family | lower }}.yml
+
+- name: Configure container runtime
+  include_tasks: container-runtime.yml
+
+- name: Install Kubernetes components
+  include_tasks: install-kubernetes.yml
+
+- name: Configure kernel modules and sysctl
+  include_tasks: configure-system.yml
+
+- name: Join worker node to cluster
+  include_tasks: join-cluster.yml

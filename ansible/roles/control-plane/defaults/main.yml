@@ -1,0 +1,40 @@
+---
+# Kubernetes version
+kubernetes_version: "1.28.2"
+kubernetes_version_rhel_package: "1.28.2-0"
+
+# Network configuration
+pod_network_cidr: "10.244.0.0/16"
+service_cidr: "10.96.0.0/12"
+
+# Control plane configuration
+control_plane_endpoint: "{{ ansible_default_ipv4.address }}"
+api_server_port: 6443
+
+# Container runtime
+container_runtime: "containerd" # containerd or cri-o
+
+# CNI plugin
+cni_plugin: "calico" # calico, flannel, or cilium
+
+# Feature gates
+enable_pod_security_admission: true
+
+# Certificates
+cert_validity_days: 365
+
+# Kubeadm configuration
+kubeadm_init_extra_opts: ""
+
+# Kubelet configuration
+kubelet_max_pods: 110
+kubelet_extra_args: ""
+
+# API server configuration
+api_server_extra_args: {}
+
+# Controller manager configuration
+controller_manager_extra_args: {}
+
+# Scheduler configuration
+scheduler_extra_args: {}

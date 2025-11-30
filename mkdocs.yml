@@ -1,0 +1,61 @@
+site_name: Custom Kubernetes Platform
+site_description: Production-ready Kubernetes infrastructure platform
+repo_url: https://github.com/your-org/custom-k8s
+edit_uri: edit/main/docs/
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Overview: getting-started/overview.md
+      - Prerequisites: getting-started/prerequisites.md
+      - Quick Start: getting-started/quickstart.md
+      - Local Development: getting-started/local-development.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Infrastructure: architecture/infrastructure.md
+      - GitOps: architecture/gitops.md
+      - Networking: architecture/networking.md
+      - Security: architecture/security.md
+  - Components:
+      - Terraform Modules: components/terraform.md
+      - Ansible Roles: components/ansible.md
+      - ArgoCD Applications: components/argocd.md
+      - Local Clusters: components/local-clusters.md
+  - Operations:
+      - Deployment Guide: operations/deployment.md
+      - Monitoring: operations/monitoring.md
+      - Troubleshooting: operations/troubleshooting.md
+      - Disaster Recovery: operations/disaster-recovery.md
+  - Reference:
+      - Makefile Targets: reference/makefile.md
+      - Configuration: reference/configuration.md
+      - API Reference: reference/api.md
+  - Contributing: contributing.md
+
+theme:
+  name: material
+  palette:
+    primary: indigo
+    accent: indigo
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - codehilite
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed
+  - pymdownx.details
+  - toc:
+      permalink: true
+  - tables
+
+plugins:
+  - search
+  - techdocs-core

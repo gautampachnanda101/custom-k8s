@@ -1,0 +1,57 @@
+# AWS Region
+aws_region = "us-east-1"
+
+# Environment
+environment = "dev"
+
+# Cluster Configuration
+cluster_name       = "my-eks-cluster"
+kubernetes_version = "1.28"
+
+# VPC Configuration
+vpc_cidr             = "10.0.0.0/16"
+vpc_azs_count        = 3
+private_subnet_cidrs = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+public_subnet_cidrs  = ["10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"]
+single_nat_gateway   = false # Set to true for cost savings in non-prod
+
+# Cluster Endpoint Access
+cluster_endpoint_private_access      = true
+cluster_endpoint_public_access       = true
+cluster_endpoint_public_access_cidrs = ["0.0.0.0/0"] # Restrict this in production!
+
+# Node Group Configuration
+node_instance_types    = ["t3.medium"]
+node_capacity_type     = "ON_DEMAND" # or "SPOT" for cost savings
+node_group_min_size    = 1
+node_group_max_size    = 10
+node_group_desired_size = 3
+node_disk_size         = 50
+
+# Common Tags
+common_tags = {
+  Project     = "CustomK8s"
+  ManagedBy   = "Terraform"
+  CostCenter  = "Engineering"
+  Owner       = "Platform Team"
+}
+
+# External DNS (optional)
+# external_dns_hosted_zone_arns = ["arn:aws:route53:::hostedzone/ZXXXXXXXXXXXXX"]
+
+# AWS Auth - Additional IAM Users/Roles (optional)
+# aws_auth_roles = [
+#   {
+#     rolearn  = "arn:aws:iam::123456789012:role/DevOpsRole"
+#     username = "devops-role"
+#     groups   = ["system:masters"]
+#   }
+# ]
+
+# aws_auth_users = [
+#   {
+#     userarn  = "arn:aws:iam::123456789012:user/admin"
+#     username = "admin"
+#     groups   = ["system:masters"]
+#   }
+# ]

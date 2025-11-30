@@ -1,0 +1,70 @@
+---
+- name: Add Kubernetes repository (Debian/Ubuntu)
+  when: ansible_os_family == "Debian"
+  block:
+    - name: Add Kubernetes apt key
+      apt_key:
+        url: https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version | regex_replace('(\d+\.\d+)\..*', '\1') }}/deb/Release.key
+        state: present
+
+    - name: Add Kubernetes repository
+      apt_repository:
+        repo: "deb https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version | regex_replace('(\d+\.\d+)\..*', '\1') }}/deb/ /"
+        state: present
+        filename: kubernetes
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Kubernetes components
+      apt:
+        name:
+          - "kubelet={{ kubernetes_version }}-*"
+          - "kubeadm={{ kubernetes_version }}-*"
+          - "kubectl={{ kubernetes_version }}-*"
+        state: present
+        allow_change_held_packages: yes
+
+    - name: Hold Kubernetes packages
+      dpkg_selections:
+        name: "{{ item }}"
+        selection: hold
+      loop:
+        - kubelet
+        - kubeadm
+        - kubectl
+
+- name: Add Kubernetes repository (RedHat/CentOS)
+  when: ansible_os_family == "RedHat"
+  block:
+    - name: Add Kubernetes repository
+      yum_repository:
+        name: kubernetes
+        description: Kubernetes Repository
+        baseurl: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version | regex_replace('(\d+\.\d+)\..*', '\1') }}/rpm/"
+        enabled: yes
+        gpgcheck: yes
+        gpgkey: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version | regex_replace('(\d+\.\d+)\..*', '\1') }}/rpm/repodata/repomd.xml.key"
+
+    - name: Install Kubernetes components
+      yum:
+        name:
+          - "kubelet-{{ kubernetes_version_rhel_package }}"
+          - "kubeadm-{{ kubernetes_version_rhel_package }}"
+          - "kubectl-{{ kubernetes_version_rhel_package }}"
+        state: present
+        disable_excludes: kubernetes
+
+- name: Configure kubelet
+  template:
+    src: kubelet-config.yaml.j2
+    dest: /etc/default/kubelet
+    mode: '0644'
+  notify: restart kubelet
+
+- name: Enable kubelet service
+  systemd:
+    name: kubelet
+    enabled: yes
+    daemon_reload: yes

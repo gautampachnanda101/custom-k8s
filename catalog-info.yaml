@@ -1,0 +1,34 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: custom-kubernetes-platform
+  description: Production-ready Kubernetes infrastructure platform for multi-cloud deployments
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: your-org/custom-k8s
+    backstage.io/source-location: url:https://github.com/your-org/custom-k8s
+  tags:
+    - kubernetes
+    - infrastructure
+    - terraform
+    - ansible
+    - gitops
+    - argocd
+  links:
+    - url: https://github.com/your-org/custom-k8s
+      title: GitHub Repository
+      icon: github
+    - url: https://argocd.your-domain.com
+      title: ArgoCD Dashboard
+      icon: dashboard
+spec:
+  type: infrastructure
+  lifecycle: production
+  owner: platform-team
+  system: kubernetes-platform
+  providesApis:
+    - kubernetes-api
+  consumesApis:
+    - aws-eks-api
+    - gcp-gke-api
+    - azure-aks-api
